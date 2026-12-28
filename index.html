@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nosso Mural</title>
+<meta name="claude:search" content="Mural de fotos para casal, com quadro de cortiça, visão 360° que se gira com o dedo e uma Barraca do Beijo. Dá para adicionar, ver e apagar fotos em estilo polaroid. Álbum compartilhado.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#faf0e0;--ink:#4a2a1a;--accent:#b8323c;--cork:#c99762;--brick:#a9533b;--paper:#fffdf8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a1b14;--ink:#f8e8d4;--accent:#e4606a;--cork:#7a5636;--brick:#6e3426}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px Nunito,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:12px}
+h1{font:700 32px Caveat,cursive;margin:0}
+button,.add{font:800 14px Nunito,sans-serif;border:0;border-radius:99px;padding:9px 14px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-selected=true],.add{background:var(--accent);color:#fff}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px}
+#stage{min-height:70vh;position:relative;overflow:hidden;background:var(--cork) radial-gradient(#0002 1px,transparent 2px) 0 0/9px 9px;padding:14px}
+#stage.beijo{background:repeating-linear-gradient(0deg,transparent 0 30px,#0003 30px 33px),var(--brick)}
+.lights{text-align:center;letter-spacing:14px;color:#ffe59a;text-shadow:0 0 8px #ffc83d;white-space:nowrap;overflow:hidden}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:14px 0}
+.p{position:relative;width:150px;background:#fffdf8;color:#4a2a1a;padding:8px 8px 6px;box-shadow:2px 6px 12px #0005;border:0;border-radius:2px;text-align:center}
+.p img,.p .ph{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eadfce}
+.p .ph{display:grid;place-items:center;font-size:40px}
+.p span{display:block;font:700 20px Caveat,cursive;min-height:24px;overflow:hidden;white-space:nowrap}
+.p::before{content:"";position:absolute;top:-8px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#c62f3a 60%);z-index:1}
+.p:nth-child(3n){transform:rotate(3deg)}.p:nth-child(3n+1){transform:rotate(-3deg)}
+.booth{max-width:420px;margin:8px auto;text-align:center}
+.sign{display:inline-block;background:#f6e3bd;color:#4a2a1a;padding:8px 20px;border-radius:8px;font:700 28px Caveat,cursive}
+.awning{height:64px;margin-top:8px;background:repeating-linear-gradient(90deg,#d9433f 0 20%,#4ba3c7 0 40%,#f2c14e 0 60%,#6aa84f 0 80%,#e9803a 0);clip-path:polygon(8% 0,92% 0,100% 70%,90% 100%,80% 70%,70% 100%,60% 70%,50% 100%,40% 70%,30% 100%,20% 70%,10% 100%,0 70%)}
+.counter{background:repeating-linear-gradient(90deg,#9a6236 0 38px,#7d4b27 38px 41px);color:#fff6e8;padding:16px;font:700 44px Caveat,cursive;text-shadow:2px 3px #7a1f26}
+#view{height:64vh;perspective:600px;overflow:hidden;touch-action:none;cursor:grab;position:relative}
+#ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#ring .p{position:absolute;left:-75px;top:-95px}
+#view{background:radial-gradient(circle,#000 0,#2b160e 45%,transparent 75%);border-radius:16px}
+.hoop{position:absolute;left:-220px;top:-290px;width:440px;height:580px;border:6px dotted #ffd86b;border-radius:50%;pointer-events:none}
+#walk{display:block;width:90%;margin:8px auto;accent-color:#e4606a;position:relative;z-index:1}
+.tip{position:relative;z-index:1;text-align:center;color:#fff;text-shadow:0 1px 3px #000;padding:6px}
+#stage .bar{position:relative;z-index:1}
+#msg{text-align:center;padding:6px 12px;min-height:30px}
+.booth{position:relative}.booth,#view,.p{z-index:1}
+.d{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(1px 3px 2px #0005)}
+@media(max-width:600px){.d{scale:.85}}
+dialog{border:0;border-radius:10px;padding:12px;background:var(--paper);color:#4a2a1a;max-width:92vw;text-align:center}
+dialog img{max-width:100%;max-height:65vh}dialog button{color:#4a2a1a}dialog::backdrop{background:#000b}
+.h3d{position:absolute;pointer-events:none;filter:drop-shadow(1px 3px 2px #0005)}
+#stage.beijo{min-height:920px}
+.d.fig{scale:1;height:auto}
+.sair{border:2px solid var(--accent)}
+#msg:empty{min-height:0;padding:0}
+#gate{position:fixed;inset:0;z-index:20;background:#2b1c15;color:#f8e8d4;display:grid;grid-template:minmax(0,1fr) auto minmax(0,1fr)/minmax(0,1fr);gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);overflow:auto}
+#gate>img{width:100%;height:100%;min-height:0;object-fit:contain}
+.login{justify-self:center;width:min(240px,80vw);display:grid;gap:10px;text-align:center}
+.login input{width:100%;min-width:0;font:500 16px Nunito,system-ui,sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #17100c;background:#3a3938;color:#fff;-webkit-appearance:none;appearance:none}
+.login input:focus{border-color:#f8e8d4;outline:0}
+.login #go{background:#e4606a;color:#fff;min-height:44px;font-size:16px}
+.login button:focus-visible{outline:2px solid #f8e8d4;outline-offset:2px}
+#erro:empty{display:none}
+@media(min-aspect-ratio:1/1){#gate{grid-template:minmax(0,1fr)/minmax(0,1fr) 240px minmax(0,1fr);align-items:center}.login{width:100%}}
+</style>
+</head>
+<body>
+<header><h1>Nosso Mural ❤️</h1>
+<nav role="tablist"><button data-t="principal">Mural Principal</button><button data-t="giro">Mural 360°</button><button data-t="beijo">Barraca do Beijo</button></nav><button id="sair" class="sair">Sair</button></header>
+<div class="bar"><label class="add">＋ Adicionar fotos<input id="file" type="file" accept="image/*" multiple hidden></label><span id="count"></span></div>
+<div id="msg" aria-live="polite"></div>
+<main id="stage"></main>
+<div class="bar"><button id="prev">Anteriores</button><span id="pg"></span><button id="next">Próximas</button></div>
+<dialog id="dlg"><img id="big" alt="Foto ampliada"><p id="cap"></p><button id="del">Apagar foto</button><button id="close">Fechar</button></dialog>
+<div id="gate"><img src="/img/gate-1.webp" alt="">
+<div class="login"><h1>Nosso Mural ♡</h1>
+<input id="user" aria-label="Login" placeholder="Login" autocapitalize="none" autocorrect="off" autocomplete="username">
+<input id="pass" aria-label="Senha" placeholder="Senha" type="password" inputmode="numeric" autocomplete="current-password">
+<button id="go" class="add">Entrar</button><div id="erro" role="alert"></div></div>
+<img src="/img/gate-2.webp" alt=""></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+{const g=document.getElementById('gate'),u=document.getElementById('user'),p=document.getElementById('pass'),erro=document.getElementById('erro'),go=document.getElementById('go'),others=[...document.querySelectorAll('header,.bar,#msg,main')];
+others.forEach(e=>e.inert=true);
+const enter=n=>{window.quem=n;if(muralApi.mode=='supabase')try{sessionStorage.setItem('mural_user',n)}catch(e){}g.style.display='none';others.forEach(e=>e.inert=false);window.dispatchEvent(new Event('mural-login'))};
+document.getElementById('sair').onclick=async()=>{try{await muralApi.logout()}catch(e){}u.value=p.value='';erro.textContent='';others.forEach(e=>e.inert=true);g.style.display='grid';scrollTo(0,0)};
+const login=async()=>{go.disabled=true;erro.textContent='';
+ try{const j=await muralApi.login(u.value,p.value);if(j&&j.user)enter(j.user);else erro.textContent='Login ou senha errados.'}
+ catch(e){erro.textContent='Sem conexão com o servidor.'}
+ go.disabled=false};
+go.onclick=login;p.onkeydown=e=>{if(e.key=='Enter')login()};u.onkeydown=e=>{if(e.key=='Enter')login()};
+(async()=>{try{const j=await muralApi.me();if(j&&j.user)enter(j.user)}catch(e){}})();}
+</script>
+<script>
+const $=id=>document.getElementById(id),MAX=1000,data={principal:[],giro:[],beijo:[]},ready={};
+let tab='principal',page=0,open,ry=0,rx=0,zoom=0;
+const say=t=>$('msg').textContent=t;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+const NOMES={pesujo:'Pesujo',babao:'Babão'};
+function card(d){const nome=d&&NOMES[d.by];const b=el('button','p');if(d){const i=el('img');i.src=muralApi.photoUrl(d);i.alt=d.caption||'Foto';i.loading='lazy';b.append(i);b.onclick=()=>{open=d;$('big').src=i.src;$('cap').textContent=(d.caption?d.caption+' · ':'')+(nome?'Adicionada por '+nome+' · ':'')+new Date(d.at).toLocaleDateString('pt-BR');$('del').textContent='Apagar foto';$('dlg').showModal()}}else b.append(el('div','ph','♡'));if(nome)b.append(el('span','quem','por '+nome));b.append(el('span','',d?new Date(d.at).toLocaleDateString('pt-BR'):'sua foto aqui'));return b}
+function spin(){const r=$('ring');if(!r)return;const n=+r.dataset.n;zoom=Math.max(0,Math.min((n-1)*220,zoom));r.style.transform=`translateZ(${zoom}px)`;
+ for(const c of r.children){const z=+c.dataset.z+zoom,o=z>200?0:Math.max(0,1+Math.min(0,z+500)/1100);c.style.opacity=o;c.style.visibility=o?'visible':'hidden';c.style.pointerEvents=z>120?'none':'auto'}
+ const w=$('walk');if(w)w.value=zoom}
+const H='M50 84C30 70 6 52 7 30C8 8 38 4 50 25C60 4 93 7 93 30C94 52 70 70 50 84Z';
+const H2='M51 82C33 72 9 50 10 31C12 11 37 9 50 27C63 7 89 10 90 29C92 49 68 72 49 85';
+const INK='#2b2024',RED='#e8635f',PINK='#f4a3a6',BLUSH='#f8d5d2',CREAM='#fff8f1',GOLD='#d4a72c',BLUE='#6f9bb8';
+const lines=(d,c,w=2.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const hatch=c=>lines(seq(22,i=>`M${i*8-70} 92l70-92`),c);
+const cross=c=>hatch(c)+lines(seq(22,i=>`M${i*8-70} 0l70 92`),c);
+const dots=c=>seq(30,i=>`<circle cx="${12+(i%6)*15+(Math.floor(i/6)%2)*7}" cy="${14+Math.floor(i/6)*15}" r="${i%3?3.5:5}" fill="${c}"/>`);
+const waves=c=>lines(seq(7,i=>`M0 ${16+i*11}q7-7 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0`),c);
+/* [fundo, recheio, contorno] */
+const HEARTS=[
+ [RED,'',INK],[CREAM,hatch(RED),INK],[CREAM,dots('#8a8285'),INK],[INK,hatch('#6d6266'),INK],
+ [PINK,'',INK],[CREAM,cross(BLUE),BLUE],[BLUSH,hatch(PINK),INK],[RED,dots(CREAM),RED],
+ [CREAM,waves(BLUE),INK],[GOLD,'',GOLD],[CREAM,'',RED],[CREAM,hatch(INK),INK]
+];
+let uid=0;
+function doodle(i){
+ const [bg,fill,ink]=HEARTS[i],id='h'+(uid++);
+ return `<clipPath id="${id}"><path d="${H}"/></clipPath><path d="${H}" fill="${bg}"/><g clip-path="url(#${id})">${fill}</g>${lines(H,ink,3.5)}${lines(H2,ink,1.8)}${lines('M19 29q2-10 12-12',bg==CREAM?ink:CREAM,3)}`;
+}
+function deco(){
+ const rnd=n=>{const v=Math.sin(n*91.7+4.2)*43758.5453;return v-Math.floor(v)};
+ return Array.from({length:32},(_,i)=>{const x=Math.round((i%4)*25+rnd(i+50)*18),y=Math.round(Math.floor(i/4)*12+rnd(i+90)*9),w=Math.round(58+rnd(i+130)*52);const e=el('div','d');e.style.cssText=`left:min(${x}%,calc(100% - ${w}px));top:${y}%;width:${w}px;rotate:${Math.round(rnd(i+170)*50-25)}deg`;e.setAttribute('aria-hidden','true');e.innerHTML=`<svg width="100%" viewBox="0 0 100 92">${doodle((i*5)%HEARTS.length)}</svg>`;return e});
+}
+const TURMA=[[['/img/turma-0.webp',230],['/img/turma-1.webp',105],['/img/turma-2.webp',85],['/img/turma-3.webp',85],['/img/turma-4.webp',125],['/img/turma-5.webp',60],['/img/turma-6.webp',140],['/img/turma-7.webp',120],['/img/turma-8.webp',85],['/img/turma-9.webp',65]],[['/img/turma-10.webp',105],['/img/turma-11.webp',75],['/img/turma-12.webp',85],['/img/turma-13.webp',50],['/img/turma-14.webp',140],['/img/turma-15.webp',170]]];
+function turma(){const todos=TURMA[0].flatMap((x,i)=>TURMA[1][i]?[x,TURMA[1][i]]:[x]),W=innerWidth,cols=W<600?3:W<1100?4:6,rows=Math.ceil(todos.length/cols),k=W<600?.75:1;
+ return Array.from({length:rows*cols},(_,i)=>{const [src,w]=todos[i%todos.length];const m=el('img','d fig'),lw=Math.round(w*k),x=(i%cols)*100/cols+(Math.floor(i/cols)%2?5:1),y=Math.floor(i/cols)*(76/(rows-1))+2+(i%2)*4;m.src=src;m.alt='';m.style.cssText=`left:min(${x}%,calc(100% - ${lw}px));top:${y}%;width:${lw}px;rotate:${(i%2?1:-1)*(3+i%3*3)}deg`;return m})}
+function render(){
+ const all=data[tab],size=tab=='giro'?36:40;page=Math.min(page,Math.max(0,Math.ceil(all.length/size)-1));
+ const items=all.slice(page*size,(page+1)*size),show=items.length?items:Array(tab=='giro'?24:6).fill(null),s=$('stage');
+ s.className=tab;s.replaceChildren(el('div','lights','●'.repeat(60)));
+ if(tab=='giro'){const v=el('div');v.id='view';const r=el('div');r.id='ring';r.dataset.n=show.length;
+  show.forEach((d,i)=>{const c=card(d),a=i*2.4,z=-i*220-80;c.dataset.z=z;c.style.transform=`translate3d(${Math.round(Math.cos(a)*95)}px,${Math.round(Math.sin(a)*130)}px,${z}px)`;r.append(c)});
+  for(let i=0;i<show.length;i+=2){const h=el('div','hoop');h.dataset.z=-i*220-190;h.style.transform=`translateZ(${h.dataset.z}px)`;r.append(h)}
+  for(let j=0;j<show.length*2;j++){const h=el('div','h3d'),w=50+(j*17)%40,a=j*2.4+1.2,z=-j*110-60;h.dataset.z=z;h.setAttribute('aria-hidden','true');
+   h.style.cssText=`width:${w}px;left:${-w/2}px;top:${-w/2}px;transform:translate3d(${Math.round(Math.cos(a)*175)}px,${Math.round(Math.sin(a)*235)}px,${z}px) rotate(${(j*37)%50-25}deg)`;
+   h.innerHTML=`<svg width="100%" viewBox="0 0 100 92">${doodle((j*5)%HEARTS.length)}</svg>`;r.append(h)}
+  v.append(r);
+  let y,moved;v.onpointerdown=e=>{y=e.clientY;moved=0};
+  v.onpointermove=e=>{if(y==null)return;const dy=y-e.clientY;moved+=Math.abs(dy);if(moved>6)v.setPointerCapture(e.pointerId);zoom+=dy*3;y=e.clientY;spin()};
+  v.onpointerup=v.onpointercancel=()=>y=null;v.onwheel=e=>{e.preventDefault();zoom+=e.deltaY;spin()};
+  v.addEventListener('click',e=>{if(moved>6)e.stopPropagation()},true);
+  const w=el('input');w.id='walk';w.type='range';w.min=0;w.max=(show.length-1)*220;w.setAttribute('aria-label','Andar pelo túnel');w.oninput=()=>{zoom=+w.value;spin()};
+  const z=el('div','bar');[['Voltar',-220],['Avançar',220]].forEach(([t,f])=>{const b=el('button','add',t);b.onclick=()=>{zoom+=f;spin()};z.append(b)});
+  s.append(v,el('div','tip','Arraste para cima para entrar no túnel e para baixo para voltar'),w,z);spin();
+ }else{
+  if(tab=='beijo'){const k=el('div','booth');k.append(el('div','sign','Deixe um beijo! 💋'),el('div','awning'),el('div','counter','Barraca do Beijo'),el('div','sign',`Beijos guardados: ${all.length} ❤`));s.append(k)}
+  const g=el('div','grid');show.forEach(d=>g.append(card(d)));s.append(g);if(tab=='beijo')s.append(...turma());
+ }
+ if(tab=='principal')s.append(...deco());
+ $('count').textContent=`${all.length} de ${MAX} fotos`;
+ $('pg').textContent=`Página ${page+1} de ${Math.max(1,Math.ceil(all.length/size))}`;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;page=0;render()});
+$('prev').onclick=()=>{page=Math.max(0,page-1);zoom=0;render()};$('next').onclick=()=>{page++;zoom=0;render()};
+$('close').onclick=()=>$('dlg').close();
+$('del').onclick=async()=>{const b=$('del');if(b.textContent!='Apagar mesmo?'){b.textContent='Apagar mesmo?';return}
+ b.disabled=true;
+ try{await muralApi.remove(open);
+  data[open.tab]=data[open.tab].filter(x=>x.id!=open.id);
+  $('dlg').close();render();say('Foto apagada.');
+ }catch(e){$('dlg').close();say('Não deu para apagar essa foto.')}
+ b.textContent='Apagar foto';b.disabled=false};
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.75))}
+$('file').onchange=async e=>{
+ const files=[...e.target.files],t=tab;e.target.value='';
+ if(!ready[t])return say('Espere o mural carregar e tente de novo.');
+ const room=files.slice(0,MAX-data[t].length);let ok=0;
+ for(const f of room){say(`Enviando ${ok+1} de ${room.length}…`);
+  try{const blob=await shrink(f);
+   const j=await muralApi.upload(t,blob);data[t].unshift(j.photo);ok++}
+  catch(err){say(`Parei na foto ${ok+1}: ${err.message||'falha no envio'}`);render();return}}
+ page=0;render();
+ say(room.length<files.length?'Esse mural chegou no limite de 1000 fotos.':`${ok} foto(s) no mural ♡`);
+};
+async function load(){
+ try{const photos=await muralApi.list();
+  Object.keys(data).forEach(t=>{data[t]=[];ready[t]=true});
+  photos.forEach(d=>{if(data[d.tab])data[d.tab].push(d)});
+  render();
+ }catch(e){if(e.status===401)say('Entre na sua conta para ver as fotos.');else say('Não consegui carregar as fotos. Reabra a página.')}
+}
+render();
+window.addEventListener('mural-login',load);
+load();
+</script>
+</body>
+</html>
